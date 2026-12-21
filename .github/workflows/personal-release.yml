@@ -1,0 +1,66 @@
+name: "Personal release (Obtainium)"
+
+# Builds master, signs the APK with the personal key and publishes it as a
+# GitHub Release so Obtainium can install and update it.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: personal-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Build release APK
+        # ".personal" suffix: installs next to the official NewPipe without clashing
+        run: ./gradlew assembleRelease --stacktrace -DpackageSuffix=.personal
+
+      - name: Sign APK
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Add the KEYSTORE_BASE64 and KEYSTORE_PASSWORD secrets (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/personal.jks"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          VERSION_NAME="$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          IN="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          "$BT/zipalign" -f -p 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/personal.jks" --ks-key-alias personal \
+            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out "NewPipe-personal_v${VERSION_NAME}.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "NewPipe-personal_v${VERSION_NAME}.apk"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION_NAME}-personal"
+          APK="NewPipe-personal_v${VERSION_NAME}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" \
+              --title "NewPipe ${VERSION_NAME} (personal)" \
+              --notes "Built from master @ ${GITHUB_SHA::7}. Signed with the personal key."
+          fi
