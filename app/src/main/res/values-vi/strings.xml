@@ -120,7 +120,7 @@
     <string name="controls_download_desc">Tải tệp luồng về</string>
     <string name="show_info">Hiện thông tin</string>
     <string name="tab_subscriptions">Kênh đăng ký</string>
-    <string name="tab_bookmarks">Đã đánh dấu danh sách phát</string>
+    <string name="tab_bookmarks">Thư viện</string>
     <string name="fragment_feed_title">Có gì mới</string>
     <string name="controls_add_to_playlist_title">Thêm vào</string>
     <string name="use_inexact_seek_title">Dùng tua nhanh ít chính xác</string>
@@ -799,4 +799,6 @@
     <string name="import_subscriptions_summary">Nhập kênh đăng ký từ file .json đã xuất trước đó</string>
     <string name="export_subscriptions_summary">Xuất kênh đăng ký của bạn thành file .json</string>
     <string name="import_from_previous_export">Nhập từ bản đã xuất trước đó</string>
+    <string name="tab_home">Trang chủ</string>
+    <string name="home_chip_all">Tất cả</string>
 </resources>
