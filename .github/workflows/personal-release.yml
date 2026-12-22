@@ -29,7 +29,12 @@ jobs:
 
       - name: Build release APK
         # ".personal" suffix: installs next to the official NewPipe without clashing
-        run: ./gradlew assembleRelease --stacktrace -DpackageSuffix=.personal
+        # every personal release gets its own version, so Obtainium sees each update
+        run: |
+          BASE_CODE="$(grep -oP 'NEWPIPE_VERSION_CODE = \K[0-9]+' buildSrc/src/main/kotlin/ProjectConfig.kt)"
+          ./gradlew assembleRelease --stacktrace -DpackageSuffix=.personal \
+            -DversionCodeOverride=$((BASE_CODE * 1000 + GITHUB_RUN_NUMBER)) \
+            -DversionNameSuffix=-p${GITHUB_RUN_NUMBER}
 
       - name: Sign APK
         env:
