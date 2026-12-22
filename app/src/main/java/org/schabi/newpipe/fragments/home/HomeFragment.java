@@ -19,14 +19,11 @@ import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.extractor.kiosk.KioskList;
+import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
 import org.schabi.newpipe.fragments.list.kiosk.KioskFragment;
 import org.schabi.newpipe.util.KioskTranslator;
 import org.schabi.newpipe.util.ServiceHelper;
 import org.schabi.newpipe.util.ThemeHelper;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * YouTube-like home page: a row of topic chips on top
@@ -37,14 +34,8 @@ public class HomeFragment extends BaseFragment {
     private static final String KEY_SELECTED = "home_selected_chip";
     private static final String CHIP_ALL = "__all__";
     private static final String CONTENT_TAG = "home_content";
-
-    /** Preferred order of the YouTube kiosks; unknown kiosks are appended. */
-    private static final List<String> KIOSK_ORDER = Arrays.asList(
-            "trending_music",
-            "trending_gaming",
-            "trending_movies_and_shows",
-            "trending_podcasts_episodes",
-            "live");
+    private static final String TOPIC_PREFIX = "topic:";
+    private static final String KIOSK_LIVE = "live";
 
     private ChipGroup chipGroup;
     private String selectedKey = CHIP_ALL;
@@ -91,32 +82,26 @@ public class HomeFragment extends BaseFragment {
     // Chips
     //////////////////////////////////////////////////////////////////////////*/
 
-    static List<String> orderedKiosks(final KioskList kioskList) {
-        final List<String> result = new ArrayList<>();
-        for (final String id : KIOSK_ORDER) {
-            if (kioskList.getAvailableKiosks().contains(id)) {
-                result.add(id);
-            }
-        }
-        for (final String id : kioskList.getAvailableKiosks()) {
-            if (!result.contains(id)) {
-                result.add(id);
-            }
-        }
-        return result;
-    }
-
     private void buildChips(final LayoutInflater inflater) {
         chipGroup.removeAllViews();
         chipGroup.setSingleSelection(true);
         chipGroup.setSelectionRequired(true);
 
         addChip(inflater, CHIP_ALL, getString(R.string.home_chip_all));
+
+        // YouTube removed its trending pages, so topics are video searches
+        final String[] labels = getResources().getStringArray(R.array.home_topic_labels);
+        final String[] queries = getResources().getStringArray(R.array.home_topic_queries);
+        for (int i = 0; i < labels.length && i < queries.length; i++) {
+            addChip(inflater, TOPIC_PREFIX + queries[i], labels[i]);
+        }
+
+        // the live kiosk still works
         try {
             final KioskList kioskList = NewPipe.getService(serviceId).getKioskList();
-            for (final String kioskId : orderedKiosks(kioskList)) {
-                addChip(inflater, kioskId,
-                        KioskTranslator.getTranslatedKioskName(kioskId, requireContext()));
+            if (kioskList.getAvailableKiosks().contains(KIOSK_LIVE)) {
+                addChip(inflater, KIOSK_LIVE,
+                        KioskTranslator.getTranslatedKioskName(KIOSK_LIVE, requireContext()));
             }
         } catch (final ExtractionException e) {
             ErrorUtil.showUiErrorSnackbar(this, "Loading home chips", e);
@@ -136,10 +121,8 @@ public class HomeFragment extends BaseFragment {
                 // Tapping the selected chip again reloads, like on YouTube
                 final Fragment current = getChildFragmentManager()
                         .findFragmentByTag(CONTENT_TAG);
-                if (current instanceof RecommendedFragment) {
-                    ((RecommendedFragment) current).startLoading(true);
-                } else if (current instanceof KioskFragment) {
-                    ((KioskFragment) current).reloadContent();
+                if (current instanceof BaseListInfoFragment) {
+                    ((BaseListInfoFragment<?, ?>) current).startLoading(true);
                 }
                 chip.setChecked(true);
                 return;
@@ -168,6 +151,9 @@ public class HomeFragment extends BaseFragment {
         try {
             if (CHIP_ALL.equals(key)) {
                 fragment = RecommendedFragment.getInstance(serviceId);
+            } else if (key.startsWith(TOPIC_PREFIX)) {
+                fragment = TopicFragment.getInstance(serviceId,
+                        key.substring(TOPIC_PREFIX.length()));
             } else {
                 fragment = KioskFragment.getInstance(serviceId, key);
             }

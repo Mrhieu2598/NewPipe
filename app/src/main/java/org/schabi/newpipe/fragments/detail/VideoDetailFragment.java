@@ -203,6 +203,8 @@ public final class VideoDetailFragment
     int bottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
     @State
     int lastStableBottomSheetState = BottomSheetBehavior.STATE_EXPANDED;
+    // true while the player moves to the corner mini player (popup) and the sheet hides
+    private boolean switchingToCornerPlayer = false;
     @State
     protected boolean autoPlayEnabled = true;
     private boolean forceFullscreen = false;
@@ -2375,7 +2377,13 @@ public final class VideoDetailFragment
 
                         bottomSheetBehavior.setPeekHeight(0);
                         restoreDefaultOrientation();
-                        cleanUp();
+                        if (switchingToCornerPlayer) {
+                            // the player keeps running in the corner mini player
+                            switchingToCornerPlayer = false;
+                            stack.clear();
+                        } else {
+                            cleanUp();
+                        }
                         break;
                     case BottomSheetBehavior.STATE_EXPANDED:
                         moveFocusToMainFragment(false);
@@ -2398,6 +2406,9 @@ public final class VideoDetailFragment
                         setOverlayLook(binding.appBarLayout, behavior, 1);
                         break;
                     case BottomSheetBehavior.STATE_COLLAPSED:
+                        if (switchToCornerPlayerIfEnabled()) {
+                            break;
+                        }
                         moveFocusToMainFragment(true);
                         manageSpaceAtTheBottom(false);
 
@@ -2443,6 +2454,37 @@ public final class VideoDetailFragment
                 bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
         });
+    }
+
+    /**
+     * YouTube-like corner mini player: instead of the mini player bar, the video keeps
+     * playing in a small floating window in the bottom corner (the popup player).
+     *
+     * @return whether the player was moved to the corner mini player
+     */
+    private boolean switchToCornerPlayerIfEnabled() {
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        if (!prefs.getBoolean(getString(R.string.corner_mini_player_key), true)
+                || !isPlayerAvailable()
+                || !player.videoPlayerSelected()
+                || player.isAudioOnly()
+                || player.getPlayQueue() == null
+                || player.getPlayQueue().isEmpty()) {
+            return false;
+        }
+        if (!Settings.canDrawOverlays(activity)) {
+            // ask for the "display over other apps" permission only once
+            final String askedKey = getString(R.string.corner_mini_player_asked_key);
+            if (!prefs.getBoolean(askedKey, false)) {
+                prefs.edit().putBoolean(askedKey, true).apply();
+                PermissionHelper.isPopupEnabledElseAsk(activity);
+            }
+            return false;
+        }
+        switchingToCornerPlayer = true;
+        NavigationHelper.playOnPopupPlayer(activity, player.getPlayQueue(), true);
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+        return true;
     }
 
     private void updateOverlayPlayQueueButtonVisibility() {

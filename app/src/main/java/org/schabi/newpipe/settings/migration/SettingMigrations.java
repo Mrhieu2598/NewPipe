@@ -288,6 +288,23 @@ public final class SettingMigrations {
         }
     };
 
+    private static final Migration MIGRATION_11_12 = new Migration(11, 12) {
+        @Override
+        protected void migrate(@NonNull final Context context) {
+            // Personal build: sharp thumbnails and a corner mini player
+            final String qualityKey = context.getString(R.string.image_quality_key);
+            final String medium = context.getString(R.string.image_quality_medium_key);
+            final SharedPreferences.Editor editor = sp.edit();
+            if (medium.equals(sp.getString(qualityKey, medium))) {
+                editor.putString(qualityKey, context.getString(R.string.image_quality_high_key));
+            }
+            // start the mini player in the bottom right corner
+            editor.remove(context.getString(R.string.popup_saved_x_key));
+            editor.remove(context.getString(R.string.popup_saved_y_key));
+            editor.apply();
+        }
+    };
+
     /**
      * List of all implemented migrations.
      * <p>
@@ -305,13 +322,14 @@ public final class SettingMigrations {
             MIGRATION_7_8,
             MIGRATION_8_9,
             MIGRATION_9_10,
-            MIGRATION_10_11
+            MIGRATION_10_11,
+            MIGRATION_11_12
     };
 
     /**
      * Version number for preferences. Must be incremented every time a migration is necessary.
      */
-    private static final int VERSION = 11;
+    private static final int VERSION = 12;
 
 
     static void runMigrationsIfNeeded(@NonNull final Context context) {

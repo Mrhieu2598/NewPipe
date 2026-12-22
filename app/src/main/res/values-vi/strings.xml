@@ -801,4 +801,26 @@
     <string name="import_from_previous_export">Nhập từ bản đã xuất trước đó</string>
     <string name="tab_home">Trang chủ</string>
     <string name="home_chip_all">Tất cả</string>
+    <string-array name="home_topic_labels">
+        <item>Âm nhạc</item>
+        <item>Trò chơi</item>
+        <item>Tin tức</item>
+        <item>Thể thao</item>
+        <item>Phim</item>
+        <item>Hài hước</item>
+        <item>Nấu ăn</item>
+        <item>Podcast</item>
+    </string-array>
+    <string-array name="home_topic_queries">
+        <item>nhạc mới nhất</item>
+        <item>game</item>
+        <item>tin tức mới nhất hôm nay</item>
+        <item>thể thao</item>
+        <item>phim hay</item>
+        <item>hài hước</item>
+        <item>nấu ăn</item>
+        <item>podcast</item>
+    </string-array>
+    <string name="corner_mini_player_title">Trình phát nhỏ ở góc</string>
+    <string name="corner_mini_player_summary">Khi vuốt video xuống, tiếp tục phát trong cửa sổ nhỏ ở góc dưới màn hình</string>
 </resources>

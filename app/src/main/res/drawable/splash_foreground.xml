@@ -1,10 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MyTube logo -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="100dp"
     android:height="100dp"
-    android:viewportWidth="100"
-    android:viewportHeight="100">
+    android:viewportWidth="512"
+    android:viewportHeight="512">
     <path
-        android:fillColor="#ffffff"
-        android:pathData="m23.909,10.211v78.869c0,0 7.7,-4.556 12.4,-7.337V67.477,56.739 31.686c0,0 3.707,2.173 8.948,5.24 6.263,3.579 14.57,8.565 21.473,12.655 -9.358,5.483 -16.8,9.876 -22.496,13.234V77.053C57.974,68.927 75.176,58.762 90.762,49.581 75.551,40.634 57.144,29.768 43.467,21.715 31.963,14.94 23.909,10.211 23.909,10.211Z"
-        android:strokeWidth="1.2782383" />
+        android:fillColor="#E0241C"
+        android:pathData="M256,16a240,240 0 1,0 0.01,0z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M354,86.3 A196,196 0 1,1 158,86.3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="22" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M212,168 Q204,163 204,173 V339 Q204,349 212,344 L346,264 Q354,256 346,248 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="18" />
 </vector>

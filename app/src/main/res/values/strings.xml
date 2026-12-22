@@ -908,4 +908,27 @@
     <!-- Personal YouTube-like home -->
     <string name="tab_home">Home</string>
     <string name="home_chip_all">All</string>
+    <!-- Home topic chips: label and the video search behind it (same order) -->
+    <string-array name="home_topic_labels">
+        <item>Music</item>
+        <item>Gaming</item>
+        <item>News</item>
+        <item>Sports</item>
+        <item>Movies</item>
+        <item>Comedy</item>
+        <item>Cooking</item>
+        <item>Podcasts</item>
+    </string-array>
+    <string-array name="home_topic_queries">
+        <item>new music</item>
+        <item>gaming</item>
+        <item>news today</item>
+        <item>sports highlights</item>
+        <item>movie trailer</item>
+        <item>comedy</item>
+        <item>cooking</item>
+        <item>podcast</item>
+    </string-array>
+    <string name="corner_mini_player_title">Corner mini player</string>
+    <string name="corner_mini_player_summary">When the video is swiped down, keep playing it in a small window in the bottom corner</string>
 </resources>

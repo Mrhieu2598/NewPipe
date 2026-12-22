@@ -507,12 +507,14 @@ public final class PopupPlayerUi extends VideoPlayerUi {
         params.gravity = Gravity.LEFT | Gravity.TOP;
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
 
-        final int centerX = (int) (screenWidth / 2f - popupWidth / 2f);
-        final int centerY = (int) (screenHeight / 2f - popupHeight / 2f);
+        // YouTube-like: the mini player starts in the bottom right corner
+        final float density = context.getResources().getDisplayMetrics().density;
+        final int cornerX = (int) (screenWidth - popupWidth - 12 * density);
+        final int cornerY = (int) (screenHeight - popupHeight - 120 * density);
         params.x = popupRememberSizeAndPos
-                ? prefs.getInt(context.getString(R.string.popup_saved_x_key), centerX) : centerX;
+                ? prefs.getInt(context.getString(R.string.popup_saved_x_key), cornerX) : cornerX;
         params.y = popupRememberSizeAndPos
-                ? prefs.getInt(context.getString(R.string.popup_saved_y_key), centerY) : centerY;
+                ? prefs.getInt(context.getString(R.string.popup_saved_y_key), cornerY) : cornerY;
 
         return params;
     }

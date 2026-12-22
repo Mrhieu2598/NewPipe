@@ -19,9 +19,7 @@ import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.ListExtractor;
-import org.schabi.newpipe.extractor.NewPipe;
-import org.schabi.newpipe.extractor.kiosk.KioskInfo;
-import org.schabi.newpipe.extractor.kiosk.KioskList;
+import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
@@ -49,7 +47,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
  * <ul>
  *     <li>videos related to what was watched recently (from the watch history)</li>
  *     <li>new videos from subscribed channels (from the local feed database)</li>
- *     <li>falls back to a trending kiosk when there is no history and no subscriptions</li>
+ *     <li>falls back to a music search when there is no history and no subscriptions</li>
  * </ul>
  * Nothing is sent anywhere: the history never leaves the device, only the usual
  * "load this video" requests are made for the seed videos.
@@ -89,6 +87,8 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
         final Context context = requireContext().getApplicationContext();
         final int sid = serviceId;
         final String title = context.getString(R.string.home_chip_all);
+        final String fallbackQuery =
+                context.getResources().getStringArray(R.array.home_topic_queries)[0];
 
         final Single<List<StreamStatisticsEntry>> historySingle =
                 new HistoryRecordManager(context).getStreamStatistics()
@@ -103,7 +103,7 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
                         .onErrorReturnItem(Collections.emptyList());
 
         return Single.zip(historySingle, feedSingle, Pair::new)
-                .flatMap(pair -> buildRecommendations(sid, title, forceLoad,
+                .flatMap(pair -> buildRecommendations(sid, title, fallbackQuery, forceLoad,
                         pair.first, pair.second))
                 .subscribeOn(Schedulers.io());
     }
@@ -111,6 +111,7 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
     private Single<RecommendedInfo> buildRecommendations(
             final int sid,
             final String title,
+            final String fallbackQuery,
             final boolean forceLoad,
             final List<StreamStatisticsEntry> history,
             final List<StreamWithState> feed) {
@@ -166,7 +167,7 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
                         return Single.just(new RecommendedInfo(sid, title, mixed,
                                 Collections.emptyList()));
                     }
-                    return fallbackKiosk(sid, title, forceLoad, errors);
+                    return fallbackTopic(sid, title, fallbackQuery, errors);
                 });
     }
 
@@ -231,23 +232,14 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
         return new ArrayList<>(result.values());
     }
 
-    private static Single<RecommendedInfo> fallbackKiosk(final int sid,
+    // Nothing watched and no subscriptions yet: show the first home topic (music)
+    private static Single<RecommendedInfo> fallbackTopic(final int sid,
                                                          final String title,
-                                                         final boolean forceLoad,
+                                                         final String query,
                                                          final List<Throwable> errors) {
-        return Single.fromCallable(() -> {
-            final KioskList kioskList = NewPipe.getService(sid).getKioskList();
-            String kioskId = kioskList.getDefaultKioskId();
-            for (final String id : HomeFragment.orderedKiosks(kioskList)) {
-                if (id.startsWith("trending")) {
-                    kioskId = id;
-                    break;
-                }
-            }
-            return kioskList.getListLinkHandlerFactoryByType(kioskId).fromId(kioskId).getUrl();
-        }).flatMap(kioskUrl -> ExtractorHelper.getKioskInfo(sid, kioskUrl, forceLoad))
-                .map((final KioskInfo kioskInfo) -> new RecommendedInfo(sid, title,
-                        new ArrayList<InfoItem>(kioskInfo.getRelatedItems()), errors));
+        return ExtractorHelper.searchFor(sid, query, Collections.singletonList("videos"), "")
+                .map((final SearchInfo searchInfo) -> new RecommendedInfo(sid, title,
+                        new ArrayList<>(searchInfo.getRelatedItems()), errors));
     }
 
     @Override
