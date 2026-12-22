@@ -269,6 +269,8 @@ public final class SettingMigrations {
             if (currentTheme.equals(context.getString(R.string.auto_device_theme_key))) {
                 editor.putString(themeKey, context.getString(R.string.dark_theme_key));
             }
+            // autoplay the next video, like YouTube
+            editor.putBoolean(context.getString(R.string.auto_queue_key), true);
             // big YouTube cards in lists
             editor.putString(context.getString(R.string.list_view_mode_key),
                     context.getString(R.string.list_view_mode_auto_key));
