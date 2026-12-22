@@ -1,9 +1,9 @@
 status: success
-sha: 7c945a0f711f58fdfa4389987d80da949d1e43ca
+sha: 84785531135809e0645c04f3914bfdcc9c59d5f9
 branch: yt-ui
 === errors ===
 === tail ===
-> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugResources
 > Task :app:dataBindingGenBaseClassesDebug
 > Task :shared:writeAndroidMainAarMetadata
 > Task :app:checkDebugAarMetadata
@@ -33,16 +33,16 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeExtDexDebug
 > Task :shared:compileAndroidMain
+> Task :app:mergeExtDexDebug
 > Task :app:l8DexDesugarLibDebug
 
 > Task :shared:compileAndroidMain
 w: Koin compiler plugin: Kotlin 2.4.21 is newer than the newest verified version (2.4.20) — proceeding with the 2.4.20 adapter. If compilation fails, check for a koin-compiler-plugin update. Verified versions: 2.3.20, 2.4.0, 2.4.10, 2.4.20.
 
 > Task :shared:compressAndroidMainJavaRes
-> Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
 > Task :app:mergeLibDexDebug
 
 > Task :app:kspDebugKotlin
@@ -120,6 +120,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 1s
+BUILD SUCCESSFUL in 2m 5s
 79 actionable tasks: 76 executed, 3 up-to-date
 Configuration cache entry stored.
