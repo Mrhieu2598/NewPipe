@@ -184,10 +184,8 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
         return result;
     }
 
-    /**
-     * Interleaves related videos (round robin over the seeds, so that the most recently
-     * watched topics come first) with videos from subscriptions, without duplicates.
-     */
+    // Interleaves related videos (round robin over the seeds, so that the most recently
+    // watched topics come first) with videos from subscriptions, without duplicates.
     private static List<InfoItem> mix(final List<List<InfoItem>> relatedLists,
                                       final List<InfoItem> feedItems) {
         final List<InfoItem> related = new ArrayList<>();
@@ -248,7 +246,7 @@ public class RecommendedFragment extends BaseListInfoFragment<InfoItem, Recommen
             }
             return kioskList.getListLinkHandlerFactoryByType(kioskId).fromId(kioskId).getUrl();
         }).flatMap(kioskUrl -> ExtractorHelper.getKioskInfo(sid, kioskUrl, forceLoad))
-                .map((KioskInfo kioskInfo) -> new RecommendedInfo(sid, title,
+                .map((final KioskInfo kioskInfo) -> new RecommendedInfo(sid, title,
                         new ArrayList<InfoItem>(kioskInfo.getRelatedItems()), errors));
     }
 

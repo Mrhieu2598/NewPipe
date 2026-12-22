@@ -150,7 +150,7 @@ public class HomeFragment extends BaseFragment {
         chipGroup.addView(chip);
     }
 
-    /** YouTube chip colors: selected = inverted, others = soft grey. */
+    // YouTube chip colors: selected = inverted, others = soft grey
     private void styleChip(final Chip chip) {
         final boolean light = ThemeHelper.isLightThemeSelected(requireContext());
         final int[][] states = {{android.R.attr.state_checked}, {}};

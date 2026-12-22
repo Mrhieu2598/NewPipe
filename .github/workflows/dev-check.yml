@@ -32,7 +32,10 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          ./gradlew assembleDebug --stacktrace -DskipFormatKtlint 2>&1 | tee build.log
+          STYLE=0
+          ./gradlew runCheckstyle runKtlint --continue -DskipFormatKtlint 2>&1 | tee build.log || STYLE=1
+          ./gradlew assembleDebug -x runCheckstyle -x runKtlint -DskipFormatKtlint 2>&1 | tee -a build.log
+          exit $STYLE
 
       - name: Publish result to ci-logs branch
         if: always()
