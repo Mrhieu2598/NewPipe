@@ -25,6 +25,7 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentStatePagerAdapterMenuWorkaround;
@@ -90,7 +91,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
         youtubeRestrictedModeEnabledKey = getString(R.string.youtube_restricted_mode_enabled);
         youtubeRestrictedModeEnabled = prefs.getBoolean(youtubeRestrictedModeEnabledKey, false);
         mainTabsPositionKey = getString(R.string.main_tabs_position_key);
-        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, false);
+        mainTabsPositionBottom = prefs.getBoolean(mainTabsPositionKey, true);
     }
 
     @Override
@@ -124,7 +125,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             setupTabs();
         }
 
-        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, false);
+        final boolean newMainTabsPosition = prefs.getBoolean(mainTabsPositionKey, true);
         if (mainTabsPositionBottom != newMainTabsPosition) {
             mainTabsPositionBottom = newMainTabsPosition;
             updateTabLayoutPosition();
@@ -210,6 +211,9 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
                 final Tab tab = tabsList.get(i);
                 tabToSet.setIcon(tab.getTabIconRes(requireContext()));
                 tabToSet.setContentDescription(tab.getTabName(requireContext()));
+                // YouTube-like bottom bar: icon with a small label below
+                tabToSet.setText(mainTabsPositionBottom
+                        ? tab.getTabName(requireContext()) : null);
             }
         }
     }
@@ -252,8 +256,24 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
                 ? ThemeHelper.resolveColorFromAttr(requireContext(), android.R.attr.colorAccent)
                 : Color.WHITE;
         tabLayout.setTabRippleColor(ColorStateList.valueOf(iconColor).withAlpha(32));
-        tabLayout.setTabIconTint(ColorStateList.valueOf(iconColor));
-        tabLayout.setSelectedTabIndicatorColor(iconColor);
+        if (bottom) {
+            // YouTube bottom navigation: no indicator, selected item fully opaque
+            final int dimmed = ColorUtils.setAlphaComponent(iconColor, 0xA0);
+            final ColorStateList tint = new ColorStateList(
+                    new int[][]{{android.R.attr.state_selected}, {}},
+                    new int[]{iconColor, dimmed});
+            tabLayout.setTabIconTint(tint);
+            tabLayout.setTabTextColors(tint);
+            tabLayout.setSelectedTabIndicatorColor(Color.TRANSPARENT);
+            tabLayout.setInlineLabel(false);
+            tabParams.height = (int) (56 * getResources().getDisplayMetrics().density);
+        } else {
+            tabLayout.setTabIconTint(ColorStateList.valueOf(iconColor));
+            tabLayout.setSelectedTabIndicatorColor(iconColor);
+            tabParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        }
+        tabLayout.setLayoutParams(tabParams);
+        updateTabsIconAndDescription();
     }
 
     @Override

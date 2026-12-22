@@ -379,7 +379,8 @@ public final class ThemeHelper {
             if (useGrid) {
                 result = ItemViewMode.GRID;
             } else {
-                result = ItemViewMode.LIST;
+                // YouTube style: big thumbnails on phones
+                result = ItemViewMode.CARD;
             }
         }
         return result;

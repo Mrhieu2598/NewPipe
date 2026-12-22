@@ -21,6 +21,7 @@ import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.util.DeviceUtils;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -254,6 +255,39 @@ public final class SettingMigrations {
         }
     };
 
+    private static final Migration MIGRATION_10_11 = new Migration(10, 11) {
+        @Override
+        protected void migrate(@NonNull final Context context) {
+            // Personal build: YouTube-like look for existing installs.
+            final SharedPreferences.Editor editor = sp.edit();
+            // bottom navigation bar
+            editor.putBoolean(context.getString(R.string.main_tabs_position_key), true);
+            // dark YouTube colors, unless the user explicitly picked another theme
+            final String themeKey = context.getString(R.string.theme_key);
+            final String currentTheme = sp.getString(themeKey,
+                    context.getString(R.string.auto_device_theme_key));
+            if (currentTheme.equals(context.getString(R.string.auto_device_theme_key))) {
+                editor.putString(themeKey, context.getString(R.string.dark_theme_key));
+            }
+            // autoplay the next video, like YouTube
+            editor.putBoolean(context.getString(R.string.auto_queue_key), true);
+            // big YouTube cards in lists
+            editor.putString(context.getString(R.string.list_view_mode_key),
+                    context.getString(R.string.list_view_mode_auto_key));
+            editor.apply();
+
+            // Home tab instead of the (now "Live") default kiosk
+            final TabsManager tabsManager = TabsManager.getManager(context);
+            final List<Tab> tabs = new ArrayList<>(tabsManager.getTabs());
+            final boolean hasHome = tabs.stream().anyMatch(Tab.HomeTab.class::isInstance);
+            if (!hasHome) {
+                tabs.removeIf(Tab.DefaultKioskTab.class::isInstance);
+                tabs.add(0, Tab.Type.HOME.getTab());
+                tabsManager.saveTabs(tabs);
+            }
+        }
+    };
+
     /**
      * List of all implemented migrations.
      * <p>
@@ -270,13 +304,14 @@ public final class SettingMigrations {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
-            MIGRATION_9_10
+            MIGRATION_9_10,
+            MIGRATION_10_11
     };
 
     /**
      * Version number for preferences. Must be incremented every time a migration is necessary.
      */
-    private static final int VERSION = 10;
+    private static final int VERSION = 11;
 
 
     static void runMigrationsIfNeeded(@NonNull final Context context) {
